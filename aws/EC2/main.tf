@@ -9,12 +9,21 @@ resource "aws_instance" "ec2_instance" {
     Name = "webapp01"
     Description = "create a demo ec2 "
   }
-  user_data = <<-EOF
-                #!/bin/bash
-                sudo apt update
-                sudo apt install nginx -y
-                sudo systemctl start nginx
-                EOF
+  provisioner "remote-exec" {
+    inline = [
+      "sudo apt-get update",
+      "sudo apt-get install -y nginx",
+      "sudo systemctl enable --now nginx"
+    ]
+  }
+
+  connection {
+    type        = "ssh"
+    host        = self.public_ip
+    user        = "ubuntu"
+    private_key = tls_private_key.web.private_key_pem
+  }
+
     key_name = aws_key_pair.web.id
     vpc_security_group_ids = [aws_security_group.ssh-access.id]
 
