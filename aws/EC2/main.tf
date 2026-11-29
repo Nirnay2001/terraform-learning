@@ -48,6 +48,3 @@ resource "aws_security_group" "ssh-access" {
   }
 }
 
-output "publicIP" {
-  value = aws_instance.webapp01.public_ip
-}
